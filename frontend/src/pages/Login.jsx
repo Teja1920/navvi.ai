@@ -1,0 +1,98 @@
+import { useState } from 'react';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { api } from '../lib/api.js';
+import { useAuth } from '../context/AuthContext.jsx';
+import { ComingSoon, ErrorBox, Logo, Spinner } from '../components/ui.jsx';
+
+export default function Login() {
+  const { user, signIn } = useAuth();
+  const nav = useNavigate();
+  const loc = useLocation();
+  const [step, setStep] = useState('email');
+  const [email, setEmail] = useState('');
+  const [code, setCode] = useState('');
+  const [devCode, setDevCode] = useState('');
+  const [terms, setTerms] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const dest = loc.state?.from || '/dashboard';
+
+  if (user) return <Navigate to={dest} replace />;
+
+  const run = async (fn) => {
+    setBusy(true); setError(null);
+    try { await fn(); } catch (e) { setError(e); } finally { setBusy(false); }
+  };
+
+  const requestCode = (e) => { e.preventDefault(); run(async () => {
+    const r = await api.post('/auth/request-otp', { email });
+    setDevCode(r.devCode || '');
+    setStep('code');
+  }); };
+
+  const verify = (e) => { e.preventDefault(); run(async () => {
+    const r = await api.post('/auth/verify-otp', { email, code, acceptTerms: terms });
+    signIn(r.token, r.user);
+    nav(dest, { replace: true });
+  }); };
+
+  const demo = () => run(async () => {
+    const r = await api.post('/auth/demo');
+    signIn(r.token, r.user);
+    nav('/dashboard', { replace: true });
+  });
+
+  return (
+    <div className="grid min-h-full md:grid-cols-2">
+      <div className="hidden flex-col justify-between bg-forest-900 p-10 text-white md:flex">
+        <Logo light />
+        <div>
+          <h1 className="text-4xl font-extrabold leading-tight">From idea to product, with AI.</h1>
+          <p className="mt-4 max-w-md text-white/75">Describe it, get a product brief, blend templates and edit a live prototype by clicking on it.</p>
+        </div>
+        <p className="text-sm text-white/60">Founded by Sanjeevani Katakamshetty & Ganapaneni Dharmateja</p>
+      </div>
+      <div className="flex items-center justify-center p-6">
+        <div className="w-full max-w-sm">
+          <div className="mb-8 md:hidden"><Logo /></div>
+          <h2 className="text-2xl font-extrabold">{step === 'email' ? 'Sign in or create an account' : 'Check your email'}</h2>
+          <p className="mt-1 text-sm text-ink-soft">{step === 'email' ? 'We will send you a 6-digit code. No password needed.' : `Enter the code we sent to ${email}.`}</p>
+
+          <div className="mt-6 space-y-4">
+            <ErrorBox error={error} />
+            {step === 'email' ? (
+              <form onSubmit={requestCode} className="space-y-3">
+                <label className="label" htmlFor="email">Email</label>
+                <input id="email" type="email" required autoFocus className="input" placeholder="you@college.edu" value={email} onChange={(e) => setEmail(e.target.value)} />
+                <button className="btn-primary w-full py-2.5" disabled={busy}>{busy && <Spinner />} Send code</button>
+              </form>
+            ) : (
+              <form onSubmit={verify} className="space-y-3">
+                <label className="label" htmlFor="code">6-digit code</label>
+                <input id="code" inputMode="numeric" pattern="\d{6}" maxLength={6} required autoFocus className="input text-center text-lg tracking-[0.5em]" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
+                {devCode && <p className="rounded-md bg-amber-50 p-2 text-xs text-amber-900">Development mode: email sending is not set up yet, so your code is <strong>{devCode}</strong>.</p>}
+                <label className="flex items-start gap-2 text-sm text-ink-soft">
+                  <input type="checkbox" className="mt-1 accent-forest-900" checked={terms} onChange={(e) => setTerms(e.target.checked)} />
+                  <span>I accept the navvi.ai Terms of Service and Privacy Policy.</span>
+                </label>
+                <button className="btn-primary w-full py-2.5" disabled={busy || !terms}>{busy && <Spinner />} Verify and continue</button>
+                <button type="button" className="btn-ghost w-full" onClick={() => { setStep('email'); setCode(''); }}>Use a different email</button>
+              </form>
+            )}
+
+            <div className="flex items-center gap-3 text-xs text-ink-soft"><span className="h-px flex-1 bg-line" />or<span className="h-px flex-1 bg-line" /></div>
+            <div className="grid grid-cols-2 gap-2">
+              {['Google', 'GitHub'].map((p) => (
+                <button key={p} className="btn-secondary flex-col gap-0.5 py-2" disabled title={`${p} sign-in is not available yet`}>
+                  <span>Continue with {p}</span><ComingSoon />
+                </button>
+              ))}
+            </div>
+            <button className="btn w-full border border-mint-400 bg-mint-50 py-2.5 text-forest-900 hover:bg-mint-300/40" onClick={demo} disabled={busy}>▶ Try CampusConnect Demo (no sign-up)</button>
+            <p className="text-center text-xs text-ink-soft"><Link to="/" className="underline">Back to home</Link></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
