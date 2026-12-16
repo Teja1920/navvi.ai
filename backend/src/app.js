@@ -16,7 +16,15 @@ export function createApp() {
   app.set('trust proxy', 1);
   // Preview HTML is loaded via srcdoc in a sandboxed iframe, so the API itself only serves JSON/HTML strings.
   app.use(helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: { policy: 'cross-origin' } }));
-  app.use(cors({ origin: env.clientUrl.split(',').map((s) => s.trim()), credentials: false }));
+  // CLIENT_URL may be a comma-separated list (e.g. the Vercel URL plus a custom domain).
+  const allowedOrigins = env.clientUrl.split(',').map((s) => s.trim().replace(/\/$/, '')).filter(Boolean);
+  if (!env.isProd) allowedOrigins.push('http://localhost:5173', 'http://127.0.0.1:5173');
+  app.use(cors({
+    origin: allowedOrigins,
+    credentials: false,
+    // Lets the frontend read the ZIP filename when the API is on another origin.
+    exposedHeaders: ['Content-Disposition'],
+  }));
   app.use(express.json({ limit: '200kb' }));
   if (!env.isProd) app.use(morgan('dev'));
 
