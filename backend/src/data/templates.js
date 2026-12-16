@@ -4,6 +4,7 @@
  * reusable component blocks, and sample data. Styles are NOT hard-coded here:
  * imported templates inherit the project's active theme tokens at generation time.
  */
+import { MORE_TEMPLATES } from './moreTemplates.js';
 
 const events = [
   { id: 'e1', title: 'Tech Fest 2026', date: '2026-01-18', venue: 'Main Auditorium', category: 'Technical', seats: 240, registered: 198, organizer: 'Coding Club' },
@@ -182,6 +183,7 @@ export const TEMPLATES = [
       ],
     },
   },
+  ...MORE_TEMPLATES,
 ];
 
 export const getTemplate = (id) => TEMPLATES.find((t) => t.id === id);

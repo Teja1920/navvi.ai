@@ -88,7 +88,7 @@ export default function CardFeed({ id, title, rows = [], filters, limit, ctaLabe
             <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700">{r.category}</span>
             <h1 className="my-3 text-3xl font-extrabold">{r.title}</h1>
             <p className="mb-4 text-gray-600">{r.date} · {r.venue}</p>
-            <div className="mb-4 rounded-xl border border-gray-200 bg-white p-5">Seats left: {r.seats - r.registered} of {r.seats}</div>
+            <div className="mb-4 rounded-xl border border-gray-200 bg-white p-5">{r.summary ? r.summary : <>Seats left: {r.seats - r.registered} of {r.seats}</>}</div>
             <button onClick={() => navigate(ctaHref)} className="rounded-lg px-5 py-2.5 font-semibold" style={{ background: s.buttonBg, color: s.buttonText }}>{ctaLabel}</button>
           </>
         ) : <p>No item selected.</p>}

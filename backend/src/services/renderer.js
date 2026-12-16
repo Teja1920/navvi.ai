@@ -65,7 +65,7 @@ const SECTIONS = {
         ${r ? `<span class="pill">${esc(r.category)}</span>
         <h1 class="h1" style="font-size:36px">${esc(r.title)}</h1>
         <p class="lead">${esc(r.date)} · ${esc(r.venue)}${r.organizer ? ` · by ${esc(r.organizer)}` : ''}</p>
-        <div class="card"><p>Join us for ${esc(r.title)}. Seats are limited: ${esc(r.seats - r.registered)} of ${esc(r.seats)} still available.</p></div>
+        <div class="card"><p>${r.summary ? esc(r.summary) : `Join us for ${esc(r.title)}. Seats are limited: ${esc(r.seats - r.registered)} of ${esc(r.seats)} still available.`}</p></div>
         <div class="row">${link(n.props.ctaHref, n.props.ctaLabel, n, 'btn', btnStyle(n.style))}</div>` : '<div class="empty">No item selected.</div>'}
       </div>
     </section>`;
