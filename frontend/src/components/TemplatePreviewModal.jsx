@@ -4,7 +4,7 @@ import PreviewFrame, { VIEWPORTS } from './PreviewFrame.jsx';
 import { api } from '../lib/api.js';
 
 /** Screen 7: interactive multi-page template preview with viewport toggles. */
-export default function TemplatePreviewModal({ template, onClose, onUse, onToggleBlend, selectedForBlend, busy }) {
+export default function TemplatePreviewModal({ template, onClose, onUse, onToggleBlend, selectedForBlend, busy, useLabel = 'Use This Template' }) {
   const [route, setRoute] = useState(null);
   const [viewport, setViewport] = useState('desktop');
   const [html, setHtml] = useState('');
@@ -20,8 +20,8 @@ export default function TemplatePreviewModal({ template, onClose, onUse, onToggl
   return (
     <Modal open wide onClose={onClose} title={`Preview · ${template.name}`}
       footer={<>
-        <button className="btn-secondary" onClick={() => onToggleBlend(template.id)}>{selectedForBlend ? '✓ Selected for Blend Studio' : 'Select for Blend Studio'}</button>
-        <button className="btn-primary" onClick={() => onUse(template.id)} disabled={busy}>{busy && <Spinner />} Use This Template</button>
+        {onToggleBlend && <button className="btn-secondary" onClick={() => onToggleBlend(template.id)}>{selectedForBlend ? '✓ Selected for Blend Studio' : 'Select for Blend Studio'}</button>}
+        {onUse && <button className="btn-primary" onClick={() => onUse(template.id)} disabled={busy}>{busy && <Spinner />} {useLabel}</button>}
       </>}>
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <div className="flex flex-wrap gap-1">

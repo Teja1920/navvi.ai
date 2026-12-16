@@ -49,6 +49,15 @@ No MongoDB installed? Either run `docker run -d -p 27017:27017 --name mongo mong
 | 13 | Testing & issues (real checks, honest Passed / Warning / Failed / Not Run, Fix Issue with AI) | builder |
 | 14 | Export & share (readiness checklist, code tree viewer, README, ZIP download, coming-soon badges) | `/projects/:id/export` |
 | 15 | Profile & settings (account, preferences, plan tiers, usage meters, AI/API overview) | `/settings` |
+| 16 | Project overview (journey progress, pages, version history + undo, last test run, activity, rename / duplicate / delete, ZIP) | `/projects/:id` |
+| 17 | Notifications (full history, filters, mark all read, jump to project) | `/notifications` |
+| 18 | Usage (AI actions, project slots, per-action and per-project breakdown) | `/usage` |
+| 19 | Public template gallery (search, categories, live preview) | `/templates` |
+| 20 | Terms of Service / Privacy Policy (draft placeholders linked from sign-in) | `/terms`, `/privacy` |
+
+### Motion
+
+The UI uses [framer-motion](https://motion.dev) for route transitions, staggered card and list entrances, animated modals, dropdowns and toasts, a staged progress animation while generating, and shimmer skeletons while data loads. Landing, login and 404 pages have a slow animated gradient background. Everything respects the operating system's *reduce motion* setting.
 
 ## AI engine
 

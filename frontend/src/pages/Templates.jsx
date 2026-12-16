@@ -4,7 +4,9 @@ import AppHeader from '../components/AppHeader.jsx';
 import ProjectSteps from '../components/ProjectSteps.jsx';
 import TemplateThumb from '../components/TemplateThumb.jsx';
 import TemplatePreviewModal from '../components/TemplatePreviewModal.jsx';
-import { ErrorBox, PageLoader, Spinner } from '../components/ui.jsx';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ErrorBox, SkeletonGrid, Spinner } from '../components/ui.jsx';
+import { ease } from '../components/motion.jsx';
 import { api } from '../lib/api.js';
 import { useProject } from '../lib/useProject.js';
 import { useToast } from '../context/ToastContext.jsx';
@@ -70,13 +72,15 @@ export default function Templates() {
         </div>
 
         <div className="mt-4"><ErrorBox error={err} /></div>
-        {!templates && !err && <PageLoader label="Matching templates to your brief…" />}
+        {!templates && !err && <div className="mt-6"><p className="mb-3 flex items-center gap-2 text-sm text-ink-soft"><Spinner /> Matching templates to your brief…</p><SkeletonGrid count={4} className="grid gap-5 md:grid-cols-2" /></div>}
 
         <div className="mt-6 grid gap-5 md:grid-cols-2">
           {visible.map((t, i) => {
             const sel = blendSel.includes(t.id);
             return (
-              <article key={t.id} className={`card flex flex-col p-5 transition ${sel ? 'border-mint-400 bg-mint-50/40 ring-2 ring-mint-300' : 'hover:border-mint-400'}`}>
+              <motion.article key={t.id} layout initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, delay: Math.min(i, 7) * 0.07, ease, layout: { duration: 0.3 } }}
+                className={`card flex flex-col p-5 transition-[border-color,box-shadow,background-color,transform] duration-300 ${sel ? 'border-mint-400 bg-mint-50/40 ring-2 ring-mint-300' : 'hover:-translate-y-1 hover:border-mint-400 hover:shadow-lg'}`}>
                 <div className="flex gap-4">
                   <TemplateThumb t={t} className="h-28 w-40 shrink-0" />
                   <div className="min-w-0 flex-1">
@@ -86,7 +90,7 @@ export default function Templates() {
                     </div>
                     <p className="text-xs text-ink-soft">{t.category} · {t.pageCount} pages · {t.layout === 'sidebar' ? 'Sidebar layout' : 'Top navbar layout'}</p>
                     <div className="mt-2 flex items-center gap-2">
-                      <div className="h-2 flex-1 overflow-hidden rounded-full bg-tint"><div className="h-full rounded-full bg-mint-400" style={{ width: `${t.match.score}%` }} /></div>
+                      <div className="h-2 flex-1 overflow-hidden rounded-full bg-tint"><motion.div className="h-full rounded-full bg-gradient-to-r from-mint-400 to-emerald-500" initial={{ width: 0 }} animate={{ width: `${t.match.score}%` }} transition={{ duration: 0.9, delay: 0.2 + Math.min(i, 7) * 0.07, ease }} /></div>
                       <span className="text-sm font-bold text-forest-900">{t.match.score}% fit</span>
                     </div>
                     <p className="mt-2 text-xs text-ink-soft">{t.description}</p>
@@ -104,14 +108,16 @@ export default function Templates() {
                   <button className="btn-secondary" onClick={() => toggleBlend(t.id)}>{sel ? '✓ Selected for Blend' : 'Select for Blend Studio'}</button>
                   <button className="btn-primary ml-auto" onClick={() => useTemplate(t.id)} disabled={busy}>Use This Template</button>
                 </div>
-              </article>
+              </motion.article>
             );
           })}
         </div>
       </main>
 
+      <AnimatePresence>
       {blendSel.length > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white/95 backdrop-blur">
+        <motion.div initial={{ y: 80 }} animate={{ y: 0 }} exit={{ y: 80 }} transition={{ type: 'spring', stiffness: 380, damping: 34 }}
+          className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white/95 shadow-[0_-8px_24px_rgba(17,61,47,0.08)] backdrop-blur">
           <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3">
             <span className="text-sm"><strong>{blendSel.length}</strong> selected for Blend Studio: {blendSel.map((s) => templates?.find((t) => t.id === s)?.name).join(' + ')}</span>
             <button className="btn-ghost ml-auto" onClick={() => setBlendSel([])}>Clear</button>
@@ -119,8 +125,9 @@ export default function Templates() {
               ? <span className="text-xs text-ink-soft">Select one more to blend</span>
               : <Link className="btn-primary" to={`/projects/${id}/blend?t=${blendSel.join(',')}`}>Open Blend Studio →</Link>}
           </div>
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       <TemplatePreviewModal template={preview} onClose={() => setPreview(null)} onUse={useTemplate} busy={busy}
         selectedForBlend={preview && blendSel.includes(preview.id)} onToggleBlend={toggleBlend} />

@@ -2,7 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import AppHeader from '../components/AppHeader.jsx';
 import OnboardingModal from '../components/OnboardingModal.jsx';
-import { Badge, EmptyState, ErrorBox, Modal, PageLoader, Spinner } from '../components/ui.jsx';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Badge, EmptyState, ErrorBox, Modal, SkeletonGrid, Spinner } from '../components/ui.jsx';
+import { FadeIn, ease } from '../components/motion.jsx';
 import { api, timeAgo } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
@@ -69,16 +71,17 @@ export default function Dashboard() {
       <AppHeader />
       <OnboardingModal open={user && !user.onboardingDone} onDone={finishOnboarding} />
       <main className="mx-auto max-w-7xl px-4 py-8">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        <FadeIn className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-extrabold">Welcome back, {user?.name?.split(' ')[0]}</h1>
+            <h1 className="text-2xl font-extrabold">Welcome back, {user?.name?.split(' ')[0]} <motion.span className="inline-block origin-[70%_70%]" animate={{ rotate: [0, 16, -8, 16, 0] }} transition={{ duration: 1.2, delay: 0.4 }}>👋</motion.span></h1>
             <p className="text-sm text-ink-soft">Pick up where you left off or start something new.</p>
           </div>
           <Link to="/projects/new" className="btn-primary sm:hidden">+ New Project</Link>
-        </div>
+        </FadeIn>
 
-        <div className="card mt-6 flex flex-wrap items-center gap-4 border-mint-300 bg-gradient-to-r from-mint-50 to-white p-5">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-forest-900 text-xl text-mint-300">🎓</div>
+        <motion.div className="card relative mt-6 flex flex-wrap items-center gap-4 overflow-hidden border-mint-300 bg-gradient-to-r from-mint-50 via-white to-mint-50 bg-[length:200%_100%] p-5 animate-gradient"
+          initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.1, ease }}>
+          <div className="flex h-12 w-12 animate-float items-center justify-center rounded-xl bg-forest-900 text-xl text-mint-300">🎓</div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2"><h2 className="font-bold">CampusConnect Student Event Management</h2><Badge tone="Should">Quick start</Badge></div>
             <p className="text-sm text-ink-soft">Walk the full journey on a ready-made example: brief → blend Event + Dashboard templates → edit → test → export.</p>
@@ -86,7 +89,7 @@ export default function Dashboard() {
           {demoProject
             ? <Link to={nextStepPath(demoProject)} className="btn-primary">Continue demo</Link>
             : <button className="btn-primary" onClick={startDemo} disabled={busy}>{busy && <Spinner />} Open demo</button>}
-        </div>
+        </motion.div>
 
         {isEmpty ? (
           <div className="mt-8">
@@ -103,11 +106,15 @@ export default function Dashboard() {
               </select>
             </div>
             <div className="mt-4"><ErrorBox error={error} onRetry={load} /></div>
-            {!projects && !error && <PageLoader />}
+            {!projects && !error && <div className="mt-4"><SkeletonGrid count={6} /></div>}
             {projects?.length === 0 && <p className="mt-6 text-sm text-ink-soft">No projects match your filters.</p>}
-            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {projects?.map((p) => (
-                <div key={p.id} className="card group flex flex-col p-5 transition hover:border-mint-400 hover:shadow-md">
+            <motion.div layout className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <AnimatePresence mode="popLayout">
+              {projects?.map((p, i) => (
+                <motion.div key={p.id} layout
+                  initial={{ opacity: 0, y: 20, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.2 } }}
+                  transition={{ duration: 0.4, delay: Math.min(i, 9) * 0.05, ease, layout: { duration: 0.3, ease } }}
+                  className="card card-hover group flex flex-col p-5">
                   <div className="flex items-start justify-between gap-2">
                     <Link to={nextStepPath(p)} className="font-bold hover:text-forest-800">{p.name}</Link>
                     <Badge>{p.status}</Badge>
@@ -120,14 +127,16 @@ export default function Dashboard() {
                   <div className="mt-auto flex items-center justify-between pt-4 text-xs text-ink-soft">
                     <span>Edited {timeAgo(p.updatedAt)} · {p.pageCount} pages</span>
                     <span className="flex gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100">
+                      <Link className="btn-ghost px-2 py-1 text-xs" to={`/projects/${p.id}`}>Overview</Link>
                       <button className="btn-ghost px-2 py-1 text-xs" onClick={() => setRenaming({ id: p.id, name: p.name })}>Rename</button>
                       <button className="btn-ghost px-2 py-1 text-xs" onClick={() => duplicate(p)}>Duplicate</button>
                       <button className="btn-ghost px-2 py-1 text-xs text-red-700" onClick={() => setDeleting(p)}>Delete</button>
                     </span>
                   </div>
-                </div>
+                </motion.div>
               ))}
-            </div>
+              </AnimatePresence>
+            </motion.div>
           </>
         )}
       </main>

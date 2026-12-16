@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import AppHeader from '../components/AppHeader.jsx';
+import { Stagger } from '../components/motion.jsx';
 import { Avatar, Badge, ComingSoon, Meter, Modal, Spinner } from '../components/ui.jsx';
 import { api } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -41,7 +42,7 @@ export default function Settings() {
   return (
     <div className="min-h-full">
       <AppHeader />
-      <main className="mx-auto max-w-5xl space-y-6 px-4 py-8">
+      <Stagger as="main" className="mx-auto max-w-5xl space-y-6 px-4 py-8" stagger={0.07}>
         <h1 className="text-2xl font-extrabold">Profile & Settings</h1>
 
         <form onSubmit={save} className="grid gap-6 md:grid-cols-2">
@@ -67,7 +68,7 @@ export default function Settings() {
         </form>
 
         <section className="card p-5">
-          <div className="flex items-center gap-2"><h2 className="font-bold">Plan & usage</h2><Badge tone="Should" className="uppercase">{user.plan}</Badge></div>
+          <div className="flex items-center gap-2"><h2 className="font-bold">Plan & usage</h2><Badge tone="Should" className="uppercase">{user.plan}</Badge><Link to="/usage" className="ml-auto text-xs font-semibold text-forest-700 hover:underline">Detailed usage →</Link></div>
           {usage ? (
             <div className="mt-4 grid gap-4 md:grid-cols-2">
               <Meter label="AI actions this month (briefs, blends, generations, edits)" value={usage.aiUsed} max={usage.limits.generations} />
@@ -104,7 +105,7 @@ export default function Settings() {
           <p className="mt-1 text-sm text-ink-soft">Delete your account and all projects.</p>
           <button className="btn-danger mt-3" onClick={() => setConfirmDelete(true)}>Delete account</button>
         </section>
-      </main>
+      </Stagger>
       <Modal open={confirmDelete} onClose={() => setConfirmDelete(false)} title="Delete account?"
         footer={<><button className="btn-secondary" onClick={() => setConfirmDelete(false)}>Cancel</button><button className="btn-danger" onClick={deleteAccount}>Delete everything</button></>}>
         <p className="text-sm">This permanently deletes your account and every project. This cannot be undone.</p>
